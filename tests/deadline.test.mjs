@@ -155,4 +155,13 @@ test("BarWidget.qml starts no probe without the deadline wrapper", () => {
   assert.match(notice, /DeadlineMs \/ 1000/);
   assert.match(notice, /exited ["']/);
   }
+  // Hardware's notice says "switch tabs to retry". That has to be true:
+  // arriving on the tab with no inventory starts the probe again (v0.6.1
+  // first wired the retry to popup open only, so the notice promised a
+  // shortcut that did nothing).
+  const popupQml = readFileSync(path.join(root, "DetailPopup.qml"), "utf8");
+  const onTab = popupQml.match(/onTabIndexChanged:[^\n]*\n([\s\S]*?)\n  }\n/);
+  assert.ok(onTab, "DetailPopup: onTabIndexChanged handler not found");
+  assert.match(onTab[1], /tabIndex === 3 && !host\.hwinfo/);
+  assert.match(onTab[1], /host\.refreshHwinfo\(\)/);
   });
