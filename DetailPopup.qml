@@ -51,8 +51,13 @@ PopupCard {
   readonly property var tabLabels: ["Performance", "Disks", "Processes", "Hardware"]
   property string tab: "perf"
   readonly property int tabIndex: Math.max(0, popup.tabKeys.indexOf(popup.tab))
-  // The process probe ticks only while its tab is on screen.
-  onTabIndexChanged: host.procTabActive = popup.tabIndex === 2
+  // The process probe ticks only while its tab is on screen. Arriving on the
+  // Hardware tab with no inventory (a run that died) starts that probe again:
+  // HwList's notice tells the user to switch tabs to retry, so it has to work.
+  onTabIndexChanged: {
+    host.procTabActive = popup.tabIndex === 2
+    if (popup.tabIndex === 3 && !host.hwinfo && popup.open) host.refreshHwinfo()
+  }
 
   // Provenance stamp: green dot while live, amber half-disc once the probe has
   // missed more than three ticks (last values stay on screen).
